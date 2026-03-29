@@ -16,6 +16,10 @@
   --color-card-foreground: hsl(var(--card-foreground));
   --color-card-border: hsl(var(--card-border));
 
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
   --color-primary: hsl(var(--primary));
   --color-primary-foreground: hsl(var(--primary-foreground));
   
@@ -34,6 +38,15 @@
   --color-success: hsl(var(--success));
   --color-success-foreground: hsl(var(--success-foreground));
 
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
   --font-sans: 'Plus Jakarta Sans', sans-serif;
   --font-display: 'Outfit', sans-serif;
 
@@ -45,8 +58,8 @@
 }
 
 :root {
-  /* Deep indigo/violet theme with teal accents for a professional, trustworthy financial vibe */
-  --background: 210 40% 98%;
+  /* Deep indigo/violet theme with teal accents */
+  --background: 210 33% 97%;
   --foreground: 222 47% 11%;
   
   --card: 0 0% 100%;
@@ -55,15 +68,16 @@
 
   --popover: 0 0% 100%;
   --popover-foreground: 222 47% 11%;
+  --popover-border: 214 32% 91%;
   
-  --primary: 243 75% 59%;
+  --primary: 243 75% 55%;
   --primary-foreground: 210 40% 98%;
   
   --secondary: 214 32% 91%;
   --secondary-foreground: 222 47% 11%;
   
   --muted: 210 40% 96%;
-  --muted-foreground: 215 16% 47%;
+  --muted-foreground: 215 16% 40%;
   
   --accent: 173 80% 40%;
   --accent-foreground: 210 40% 98%;
@@ -74,16 +88,25 @@
   --success: 142 71% 45%;
   --success-foreground: 144 100% 11%;
 
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 243 75% 59%;
+  --sidebar: 210 20% 94%;
+  --sidebar-foreground: 222 47% 11%;
+  --sidebar-border: 214 32% 88%;
+  --sidebar-primary: 243 75% 55%;
+  --sidebar-primary-foreground: 210 40% 98%;
+  --sidebar-accent: 210 40% 91%;
+  --sidebar-accent-foreground: 222 47% 11%;
+  --sidebar-ring: 243 75% 55%;
+
+  --border: 214 32% 88%;
+  --input: 214 32% 88%;
+  --ring: 243 75% 55%;
   
   --radius: 0.75rem;
 
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-  --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.05), 0 4px 6px -4px rgb(0 0 0 / 0.05);
-  --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.05), 0 8px 10px -6px rgb(0 0 0 / 0.05);
+  --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+  --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.05);
 }
 
 @layer base {
