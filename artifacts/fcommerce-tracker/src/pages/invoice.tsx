@@ -1,18 +1,41 @@
+import { useRef, useState } from "react";
 import { useRoute } from "wouter";
 import { useOrderDetails } from "@/hooks/use-orders";
 import { useAuth } from "@/hooks/use-auth";
 import { Layout } from "@/components/layout";
 import { Link } from "wouter";
-import { ArrowLeft, Printer, Package2 } from "lucide-react";
+import { ArrowLeft, Printer, Download, Package2, Loader2 } from "lucide-react";
 
 export default function Invoice() {
   const [, params] = useRoute("/orders/:id");
   const orderId = parseInt(params?.id || "0");
   const { data: order, isLoading, isError } = useOrderDetails(orderId);
   const { user } = useAuth();
+  const invoiceRef = useRef<HTMLDivElement>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleDownload = async () => {
+    if (!invoiceRef.current || !order) return;
+    setIsDownloading(true);
+    try {
+      const html2pdf = (await import("html2pdf.js")).default;
+      await html2pdf()
+        .set({
+          margin: [10, 10, 10, 10],
+          filename: `Invoice-${order.invoiceNo}.pdf`,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, logging: false },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+        })
+        .from(invoiceRef.current)
+        .save();
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   const formatMoney = (amount: number) => {
@@ -50,16 +73,26 @@ export default function Invoice() {
         <Link href="/orders" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground font-semibold transition-colors bg-white border border-border px-4 py-2.5 rounded-xl shadow-sm w-fit">
           <ArrowLeft className="h-4 w-4" /> Back to Orders
         </Link>
-        <button 
-          onClick={handlePrint}
-          className="flex items-center justify-center gap-2 px-6 py-2.5 bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl font-bold shadow-lg shadow-primary/30 transition-all active:scale-95"
-        >
-          <Printer className="h-5 w-5" /> Print Invoice
-        </button>
+        <div className="flex items-center gap-3">
+          <button 
+            onClick={handleDownload}
+            disabled={isDownloading}
+            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-border text-foreground hover:bg-muted rounded-xl font-bold shadow-sm transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isDownloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+            {isDownloading ? "Generating…" : "Download PDF"}
+          </button>
+          <button 
+            onClick={handlePrint}
+            className="flex items-center justify-center gap-2 px-5 py-2.5 bg-primary text-primary-foreground hover:bg-primary/90 rounded-xl font-bold shadow-lg shadow-primary/30 transition-all active:scale-95"
+          >
+            <Printer className="h-4 w-4" /> Print Invoice
+          </button>
+        </div>
       </div>
 
       {/* Invoice Document */}
-      <div className="bg-white text-black p-8 md:p-12 rounded-2xl shadow-xl border border-gray-200 max-w-4xl mx-auto print:shadow-none print:border-none print:p-0 relative overflow-hidden">
+      <div ref={invoiceRef} className="bg-white text-black p-8 md:p-12 rounded-2xl shadow-xl border border-gray-200 max-w-4xl mx-auto print:shadow-none print:border-none print:p-0 relative overflow-hidden">
         {/* Top Accent Line */}
         <div className="absolute top-0 left-0 right-0 h-2 bg-primary no-print"></div>
 
