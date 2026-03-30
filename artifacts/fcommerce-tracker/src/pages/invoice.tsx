@@ -1,17 +1,17 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { useRoute } from "wouter";
 import { useOrderDetails } from "@/hooks/use-orders";
 import { useAuth } from "@/hooks/use-auth";
 import { Layout } from "@/components/layout";
 import { Link } from "wouter";
 import { ArrowLeft, Printer, Download, Package2, Loader2 } from "lucide-react";
+import { downloadInvoicePdf } from "@/components/invoice-pdf";
 
 export default function Invoice() {
   const [, params] = useRoute("/orders/:id");
   const orderId = parseInt(params?.id || "0");
   const { data: order, isLoading, isError } = useOrderDetails(orderId);
   const { user } = useAuth();
-  const invoiceRef = useRef<HTMLDivElement>(null);
   const [isDownloading, setIsDownloading] = useState(false);
 
   const handlePrint = () => {
@@ -19,35 +19,10 @@ export default function Invoice() {
   };
 
   const handleDownload = async () => {
-    if (!invoiceRef.current || !order) return;
+    if (!order || !user) return;
     setIsDownloading(true);
     try {
-      const [domToImage, { jsPDF }] = await Promise.all([
-        import("dom-to-image-more"),
-        import("jspdf"),
-      ]);
-
-      const el = invoiceRef.current;
-      const dataUrl = await domToImage.default.toPng(el, { scale: 2 });
-
-      const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
-      const pageWidth = pdf.internal.pageSize.getWidth();
-      const pageHeight = pdf.internal.pageSize.getHeight();
-      const imgProps = pdf.getImageProperties(dataUrl);
-      const imgHeight = (imgProps.height * pageWidth) / imgProps.width;
-
-      let heightLeft = imgHeight;
-      let position = 0;
-      pdf.addImage(dataUrl, "PNG", 0, position, pageWidth, imgHeight);
-      heightLeft -= pageHeight;
-      while (heightLeft > 0) {
-        position -= pageHeight;
-        pdf.addPage();
-        pdf.addImage(dataUrl, "PNG", 0, position, pageWidth, imgHeight);
-        heightLeft -= pageHeight;
-      }
-
-      pdf.save(`Invoice-${order.invoiceNo}.pdf`);
+      await downloadInvoicePdf(order, user.shopName);
     } finally {
       setIsDownloading(false);
     }
@@ -107,7 +82,7 @@ export default function Invoice() {
       </div>
 
       {/* Invoice Document */}
-      <div ref={invoiceRef} className="bg-white text-black p-8 md:p-12 rounded-2xl shadow-xl border border-gray-200 max-w-4xl mx-auto print:shadow-none print:border-none print:p-0 relative overflow-hidden">
+      <div className="bg-white text-black p-8 md:p-12 rounded-2xl shadow-xl border border-gray-200 max-w-4xl mx-auto print:shadow-none print:border-none print:p-0 relative overflow-hidden">
         {/* Top Accent Line */}
         <div className="absolute top-0 left-0 right-0 h-2 bg-primary no-print"></div>
 
