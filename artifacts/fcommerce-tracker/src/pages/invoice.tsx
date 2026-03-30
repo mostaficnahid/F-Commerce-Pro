@@ -22,17 +22,35 @@ export default function Invoice() {
     if (!invoiceRef.current || !order) return;
     setIsDownloading(true);
     try {
-      const html2pdf = (await import("html2pdf.js")).default;
-      await html2pdf()
-        .set({
-          margin: [10, 10, 10, 10],
-          filename: `Invoice-${order.invoiceNo}.pdf`,
-          image: { type: "jpeg", quality: 0.98 },
-          html2canvas: { scale: 2, useCORS: true, logging: false },
-          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
-        })
-        .from(invoiceRef.current)
-        .save();
+      const [domToImage, { jsPDF }] = await Promise.all([
+        import("dom-to-image-more"),
+        import("jspdf"),
+      ]);
+
+      const el = invoiceRef.current;
+      const scale = 2;
+      const dataUrl = await domToImage.default.toPng(el, {
+        width: el.scrollWidth * scale,
+        height: el.scrollHeight * scale,
+        style: { transform: `scale(${scale})`, transformOrigin: "top left" },
+      });
+
+      const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+      const pageWidth = pdf.internal.pageSize.getWidth();
+      const pageHeight = pdf.internal.pageSize.getHeight();
+      const imgProps = pdf.getImageProperties(dataUrl);
+      const imgHeight = (imgProps.height * pageWidth) / imgProps.width;
+
+      let y = 0;
+      let remaining = imgHeight;
+      while (remaining > 0) {
+        pdf.addImage(dataUrl, "PNG", 0, y, pageWidth, imgHeight);
+        remaining -= pageHeight;
+        y -= pageHeight;
+        if (remaining > 0) pdf.addPage();
+      }
+
+      pdf.save(`Invoice-${order.invoiceNo}.pdf`);
     } finally {
       setIsDownloading(false);
     }
