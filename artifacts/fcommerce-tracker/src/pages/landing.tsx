@@ -17,418 +17,474 @@ import {
   Shield,
   Zap,
   Users,
+  Menu,
+  X,
 } from "lucide-react";
-
-const BASE = import.meta.env.BASE_URL.replace(/\/$/, "");
+import { useState } from "react";
 
 export default function Landing() {
   const { user, isLoading } = useAuth();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("home");
 
   if (isLoading) return null;
   if (user) return <Redirect to="/dashboard" />;
 
+  const navLinks = [
+    { id: "home", label: "Home" },
+    { id: "features", label: "Features" },
+    { id: "how-it-works", label: "Implementation" },
+    { id: "contact", label: "Contact" },
+  ];
+
   return (
-    <div className="min-h-screen bg-white font-body">
-      {/* Navigation */}
-      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen font-body bg-white overflow-x-hidden">
+
+      {/* ── GRADIENT CORNER DECORATIONS ── */}
+      <div className="fixed top-0 right-0 w-72 h-72 pointer-events-none z-0" aria-hidden>
+        <svg viewBox="0 0 288 288" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+          <path d="M288 0 C288 120 240 200 120 288 L288 288 Z" fill="url(#grad-tr)" opacity="0.18" />
+          <defs>
+            <linearGradient id="grad-tr" x1="288" y1="0" x2="120" y2="288" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#6366f1" />
+              <stop offset="0.5" stopColor="#06b6d4" />
+              <stop offset="1" stopColor="#10b981" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div className="fixed bottom-0 left-0 w-56 h-56 pointer-events-none z-0" aria-hidden>
+        <svg viewBox="0 0 224 224" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
+          <path d="M0 224 C0 100 60 40 224 0 L0 0 Z" fill="url(#grad-bl)" opacity="0.10" />
+          <defs>
+            <linearGradient id="grad-bl" x1="0" y1="224" x2="224" y2="0" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#6366f1" />
+              <stop offset="1" stopColor="#10b981" />
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+
+      {/* ── NAVIGATION ── */}
+      <header className="relative z-50 w-full bg-white/95 backdrop-blur-sm border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-2.5">
-              <div className="bg-primary p-1.5 rounded-lg">
+            {/* Logo */}
+            <Link href="/" className="flex items-center gap-2.5 shrink-0">
+              <div className="bg-gradient-to-br from-indigo-500 to-teal-500 p-1.5 rounded-lg shadow-md">
                 <Package2 className="h-5 w-5 text-white" />
               </div>
-              <span className="font-display font-bold text-lg text-foreground tracking-tight">
-                F-Commerce Tracker
-                <span className="text-primary ml-1 text-sm font-semibold align-super">PRO</span>
+              <span className="font-display font-bold text-base text-gray-900">
+                F-Commerce <span className="text-indigo-600">Tracker</span>
+                <span className="ml-1 text-[11px] bg-indigo-100 text-indigo-700 font-bold px-1.5 py-0.5 rounded-md align-middle">PRO</span>
               </span>
-            </div>
+            </Link>
+
+            {/* Desktop nav links */}
             <nav className="hidden md:flex items-center gap-8">
-              <a href="#features" className="text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">Features</a>
-              <a href="#how-it-works" className="text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">How It Works</a>
-              <a href="#pricing" className="text-sm font-semibold text-muted-foreground hover:text-foreground transition-colors">Pricing</a>
+              {navLinks.map((link) => (
+                <a
+                  key={link.id}
+                  href={`#${link.id}`}
+                  onClick={() => setActiveSection(link.id)}
+                  className={`text-sm font-semibold transition-colors relative pb-0.5 ${
+                    activeSection === link.id
+                      ? "text-indigo-600 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-0.5 after:bg-indigo-600 after:rounded-full"
+                      : "text-gray-500 hover:text-gray-900"
+                  }`}
+                >
+                  {link.label}
+                </a>
+              ))}
             </nav>
-            <div className="flex items-center gap-3">
+
+            {/* Auth buttons */}
+            <div className="hidden md:flex items-center gap-3">
               <Link href="/login">
-                <button className="px-4 py-2 text-sm font-bold text-primary border-2 border-primary rounded-xl hover:bg-primary/5 transition-colors">
-                  Log in
+                <button className="flex items-center gap-1.5 px-4 py-2 text-sm font-bold text-gray-700 hover:text-indigo-600 transition-colors">
+                  Sign In
                 </button>
               </Link>
               <Link href="/register">
-                <button className="px-4 py-2 text-sm font-bold text-white bg-primary rounded-xl hover:bg-primary/90 shadow-md shadow-primary/25 transition-all hover:-translate-y-0.5">
-                  Get Started Free
+                <button className="px-4 py-2 text-sm font-bold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 shadow-md shadow-indigo-200 transition-all">
+                  Get Started
                 </button>
               </Link>
             </div>
+
+            {/* Mobile menu toggle */}
+            <button
+              className="md:hidden p-2 text-gray-500 hover:text-gray-900"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile menu */}
+        {mobileMenuOpen && (
+          <div className="md:hidden bg-white border-t border-gray-100 px-6 py-4 space-y-3">
+            {navLinks.map((link) => (
+              <a key={link.id} href={`#${link.id}`} onClick={() => setMobileMenuOpen(false)} className="block text-sm font-semibold text-gray-700 hover:text-indigo-600 py-1">{link.label}</a>
+            ))}
+            <div className="flex gap-3 pt-2">
+              <Link href="/login"><button className="flex-1 py-2 text-sm font-bold border-2 border-gray-200 rounded-lg text-gray-700 hover:border-indigo-300 transition-colors">Sign In</button></Link>
+              <Link href="/register"><button className="flex-1 py-2 text-sm font-bold bg-indigo-600 text-white rounded-lg">Get Started</button></Link>
+            </div>
+          </div>
+        )}
       </header>
 
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-indigo-50/80 via-white to-white pt-16 pb-24">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-100/60 via-transparent to-transparent" />
-        <div className="absolute top-0 right-0 w-1/2 h-full opacity-10">
-          <div className="absolute top-10 right-20 w-72 h-72 bg-indigo-400 rounded-full blur-3xl" />
-          <div className="absolute bottom-10 right-40 w-48 h-48 bg-teal-400 rounded-full blur-3xl" />
-        </div>
+      {/* ── HERO ── */}
+      <section id="home" className="relative z-10 min-h-[calc(100vh-64px)] flex items-center">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 w-full">
+          <div className="grid lg:grid-cols-2 gap-12 lg:gap-6 items-center py-16 lg:py-0">
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-4xl mx-auto">
-            <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-1.5 mb-8">
-              <Zap className="h-3.5 w-3.5 text-primary" />
-              <span className="text-sm font-bold text-primary">বাংলাদেশের #১ F-Commerce টুল</span>
-            </div>
-
-            <h1 className="font-display font-bold text-5xl md:text-6xl lg:text-7xl text-foreground tracking-tight leading-[1.1] mb-6">
-              আপনার F-Commerce{" "}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-teal-500">
-                ব্যবসা পরিচালনা করুন
-              </span>{" "}
-              সহজে
-            </h1>
-
-            <p className="text-xl text-muted-foreground font-medium leading-relaxed mb-10 max-w-2xl mx-auto">
-              Facebook, WhatsApp এবং Instagram-এ বিক্রয় ট্র্যাক করুন। 
-              অর্ডার ম্যানেজমেন্ট, ইনভয়েস জেনারেশন, এবং পেমেন্ট ট্র্যাকিং — সব এক জায়গায়।
-            </p>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16">
-              <Link href="/register">
-                <button className="flex items-center gap-2 px-8 py-4 text-lg font-bold text-white bg-primary rounded-2xl hover:bg-primary/90 shadow-xl shadow-primary/30 transition-all hover:-translate-y-1 hover:shadow-2xl">
-                  বিনামূল্যে শুরু করুন
-                  <ArrowRight className="h-5 w-5" />
-                </button>
-              </Link>
-              <Link href="/login">
-                <button className="flex items-center gap-2 px-8 py-4 text-lg font-bold text-foreground border-2 border-gray-200 bg-white rounded-2xl hover:border-primary/30 hover:bg-primary/5 transition-all">
-                  লগইন করুন
-                </button>
-              </Link>
-            </div>
-
-            {/* Stats row */}
-            <div className="grid grid-cols-3 gap-6 max-w-lg mx-auto">
-              {[
-                { val: "১০,০০০+", label: "Active Sellers" },
-                { val: "৳৫ কোটি+", label: "Revenue Tracked" },
-                { val: "৯৯.৯%", label: "Uptime" },
-              ].map((s) => (
-                <div key={s.label} className="text-center">
-                  <div className="font-display font-bold text-2xl text-primary">{s.val}</div>
-                  <div className="text-xs font-semibold text-muted-foreground mt-1">{s.label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Dashboard mockup */}
-          <div className="mt-20 relative max-w-5xl mx-auto">
-            <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent z-10 pointer-events-none h-full bottom-0" style={{ background: "linear-gradient(to top, white 5%, transparent 40%)" }} />
-            <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden">
-              <div className="bg-gray-50 border-b border-gray-100 px-4 py-3 flex items-center gap-2">
-                <div className="flex gap-1.5">
-                  <div className="w-3 h-3 rounded-full bg-red-400" />
-                  <div className="w-3 h-3 rounded-full bg-yellow-400" />
-                  <div className="w-3 h-3 rounded-full bg-green-400" />
-                </div>
-                <div className="flex-1 text-center">
-                  <div className="bg-white rounded-lg px-4 py-1 inline-block text-xs text-gray-400 border border-gray-200">
-                    fcommerce-tracker.app/dashboard
-                  </div>
-                </div>
+            {/* Left: Text content */}
+            <div className="space-y-7">
+              <div>
+                <p className="text-sm font-bold text-indigo-500 uppercase tracking-widest mb-3">Bangladesh F-Commerce Solution</p>
+                <h1 className="font-display font-extrabold text-[4.5rem] leading-none text-indigo-800 tracking-tight">FCT</h1>
+                <h2 className="font-display font-bold text-2xl text-gray-800 mt-1 mb-4 tracking-tight">
+                  F-Commerce Tracker Pro
+                </h2>
+                <p className="text-gray-500 text-base leading-relaxed max-w-md font-medium">
+                  The complete order management platform for Bangladesh's Facebook, WhatsApp and Instagram sellers. Track orders, generate invoices, and manage payments — all in one place.
+                </p>
               </div>
-              <div className="p-6 bg-slate-50">
-                <div className="grid grid-cols-4 gap-4 mb-6">
-                  {[
-                    { label: "Total Orders", val: "248", icon: ShoppingBag, color: "bg-indigo-500" },
-                    { label: "Revenue", val: "৳1,24,500", icon: TrendingUp, color: "bg-teal-500" },
-                    { label: "Pending", val: "32", icon: Package2, color: "bg-orange-400" },
-                    { label: "Delivered", val: "201", icon: CheckCircle, color: "bg-green-500" },
-                  ].map((card) => (
-                    <div key={card.label} className="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
-                      <div className={`${card.color} p-2 rounded-xl w-fit mb-3`}>
-                        <card.icon className="h-4 w-4 text-white" />
-                      </div>
-                      <div className="font-display font-bold text-lg text-foreground">{card.val}</div>
-                      <div className="text-xs text-muted-foreground font-medium mt-0.5">{card.label}</div>
+
+              {/* Feature pills */}
+              <div className="flex flex-wrap gap-2">
+                {["Order Tracking", "Invoice PDF", "bKash / Nagad", "CSV Export", "Multi-channel"].map((tag) => (
+                  <span key={tag} className="text-xs font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+
+              {/* CTA Buttons */}
+              <div className="flex items-center gap-4">
+                <Link href="/register">
+                  <button className="flex items-center gap-2 px-6 py-3 text-sm font-bold text-white bg-indigo-600 rounded-xl shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:-translate-y-0.5 transition-all">
+                    Get Started Free
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                </Link>
+                <Link href="/login">
+                  <button className="flex items-center gap-2 px-6 py-3 text-sm font-bold text-indigo-700 border-2 border-indigo-200 rounded-xl hover:border-indigo-400 hover:bg-indigo-50 transition-all">
+                    View Demo
+                  </button>
+                </Link>
+              </div>
+
+              {/* Social proof */}
+              <div className="flex items-center gap-6 pt-2">
+                <div className="flex -space-x-2">
+                  {["A", "R", "N", "K", "F"].map((l, i) => (
+                    <div key={i} className="w-8 h-8 rounded-full border-2 border-white flex items-center justify-center text-xs font-bold text-white shadow-sm"
+                      style={{ background: ["#6366f1","#0891b2","#10b981","#8b5cf6","#f59e0b"][i] }}>
+                      {l}
                     </div>
                   ))}
                 </div>
-                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
-                  <div className="px-4 py-3 border-b border-gray-50 flex items-center justify-between">
-                    <span className="font-bold text-sm text-foreground">Recent Orders</span>
-                    <span className="text-xs text-primary font-semibold">View all →</span>
+                <div>
+                  <div className="flex items-center gap-1">
+                    {[1,2,3,4,5].map((s) => <Star key={s} className="h-3.5 w-3.5 text-yellow-400 fill-yellow-400" />)}
                   </div>
-                  {[
-                    { id: "#INV-1021", name: "Fatema Akter", channel: "Facebook", amount: "৳2,400", status: "Delivered", statusColor: "text-green-600 bg-green-50" },
-                    { id: "#INV-1022", name: "Rahul Islam", channel: "WhatsApp", amount: "৳1,800", status: "Pending", statusColor: "text-orange-600 bg-orange-50" },
-                    { id: "#INV-1023", name: "Nadia Hossain", channel: "Instagram", amount: "৳3,200", status: "Processing", statusColor: "text-blue-600 bg-blue-50" },
-                  ].map((order) => (
-                    <div key={order.id} className="px-4 py-3 flex items-center justify-between border-b border-gray-50 last:border-0">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-full bg-indigo-100 flex items-center justify-center text-xs font-bold text-primary">
-                          {order.name[0]}
-                        </div>
-                        <div>
-                          <div className="text-sm font-semibold text-foreground">{order.name}</div>
-                          <div className="text-xs text-muted-foreground">{order.id} · {order.channel}</div>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="font-bold text-sm text-foreground">{order.amount}</span>
-                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${order.statusColor}`}>{order.status}</span>
-                      </div>
-                    </div>
-                  ))}
+                  <p className="text-xs font-semibold text-gray-500 mt-0.5">Trusted by 10,000+ BD sellers</p>
                 </div>
               </div>
+            </div>
+
+            {/* Right: Isometric illustration */}
+            <div className="relative flex items-center justify-center lg:justify-end">
+              <DashboardIllustration />
             </div>
           </div>
         </div>
       </section>
 
-      {/* Channel logos */}
-      <section className="py-12 bg-gray-50 border-y border-gray-100">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest mb-8">সব চ্যানেলের অর্ডার এক জায়গায়</p>
-          <div className="flex items-center justify-center gap-12 flex-wrap">
+      {/* ── CHANNEL STRIP ── */}
+      <section className="relative z-10 bg-gray-50 border-y border-gray-100 py-10">
+        <div className="max-w-5xl mx-auto px-6">
+          <p className="text-center text-xs font-bold text-gray-400 uppercase tracking-widest mb-7">All your sales channels in one dashboard</p>
+          <div className="flex items-center justify-center gap-10 lg:gap-16 flex-wrap">
             {[
               { Icon: ShoppingBag, label: "Facebook", color: "text-blue-600 bg-blue-50" },
               { Icon: MessageCircle, label: "WhatsApp", color: "text-green-600 bg-green-50" },
               { Icon: Instagram, label: "Instagram", color: "text-pink-600 bg-pink-50" },
               { Icon: Phone, label: "Direct Call", color: "text-indigo-600 bg-indigo-50" },
             ].map(({ Icon, label, color }) => (
-              <div key={label} className="flex flex-col items-center gap-2">
-                <div className={`p-3 rounded-2xl ${color}`}>
-                  <Icon className="h-7 w-7" />
-                </div>
-                <span className="text-sm font-bold text-muted-foreground">{label}</span>
+              <div key={label} className="flex items-center gap-2.5">
+                <div className={`p-2.5 rounded-xl ${color}`}><Icon className="h-5 w-5" /></div>
+                <span className="text-sm font-bold text-gray-600">{label}</span>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Features */}
-      <section id="features" className="py-24 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <div className="inline-flex items-center gap-2 bg-teal-50 border border-teal-200 rounded-full px-4 py-1.5 mb-5">
-              <Star className="h-3.5 w-3.5 text-teal-600" />
-              <span className="text-sm font-bold text-teal-700">পূর্ণাঙ্গ ফিচারসমূহ</span>
-            </div>
-            <h2 className="font-display font-bold text-4xl md:text-5xl text-foreground tracking-tight mb-5">
-              আপনার ব্যবসার জন্য{" "}
-              <span className="text-primary">সব কিছু</span>
-            </h2>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto font-medium">
-              F-Commerce ব্যবসা পরিচালনার জন্য প্রয়োজনীয় সকল টুল একটি প্ল্যাটফর্মে
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[
-              {
-                icon: ShoppingBag,
-                title: "অর্ডার ম্যানেজমেন্ট",
-                desc: "সমস্ত অর্ডার ট্র্যাক করুন — Pending, Processing, Delivered, Cancelled। রিয়েল-টাইম স্ট্যাটাস আপডেট।",
-                color: "bg-indigo-500",
-                bg: "bg-indigo-50",
-              },
-              {
-                icon: FileText,
-                title: "ইনভয়েস জেনারেশন",
-                desc: "প্রফেশনাল ইনভয়েস তৈরি করুন। প্রিন্ট করুন বা PDF ডাউনলোড করুন। bKash/Nagad পেমেন্ট তথ্য সহ।",
-                color: "bg-teal-500",
-                bg: "bg-teal-50",
-              },
-              {
-                icon: BarChart3,
-                title: "রেভিনিউ ড্যাশবোর্ড",
-                desc: "দৈনিক, সাপ্তাহিক ও মাসিক আয়ের হিসাব। ৳ BDT-তে সম্পূর্ণ বাংলাদেশ কারেন্সি সাপোর্ট।",
-                color: "bg-violet-500",
-                bg: "bg-violet-50",
-              },
-              {
-                icon: Download,
-                title: "CSV এক্সপোর্ট",
-                desc: "সমস্ত অর্ডার ডেটা CSV ফর্ম্যাটে এক্সপোর্ট করুন। Excel-এ সহজেই খুলুন এবং বিশ্লেষণ করুন।",
-                color: "bg-orange-500",
-                bg: "bg-orange-50",
-              },
-              {
-                icon: Shield,
-                title: "পেমেন্ট ট্র্যাকিং",
-                desc: "bKash, Nagad, Cash on Delivery, Bank Transfer — সব পেমেন্ট মেথড ট্র্যাক করুন।",
-                color: "bg-green-500",
-                bg: "bg-green-50",
-              },
-              {
-                icon: Users,
-                title: "মাল্টি-চ্যানেল ট্র্যাকিং",
-                desc: "Facebook, WhatsApp, Instagram, Direct Channel — প্রতিটি সোর্স থেকে কতটি অর্ডার আসছে জানুন।",
-                color: "bg-pink-500",
-                bg: "bg-pink-50",
-              },
-            ].map((f) => (
-              <div key={f.title} className="group bg-white border-2 border-gray-100 rounded-3xl p-7 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/5 transition-all duration-300">
-                <div className={`${f.bg} w-14 h-14 rounded-2xl flex items-center justify-center mb-5 group-hover:scale-110 transition-transform`}>
-                  <f.icon className={`h-7 w-7 ${f.color.replace("bg-", "text-")}`} />
-                </div>
-                <h3 className="font-display font-bold text-xl text-foreground mb-3">{f.title}</h3>
-                <p className="text-muted-foreground font-medium leading-relaxed text-sm">{f.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section id="how-it-works" className="py-24 bg-gradient-to-b from-indigo-50/50 to-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="font-display font-bold text-4xl md:text-5xl text-foreground tracking-tight mb-5">
-              মাত্র ৩ ধাপে শুরু করুন
-            </h2>
-            <p className="text-lg text-muted-foreground font-medium">সহজ সেটআপ, কোনো টেকনিক্যাল জ্ঞান প্রয়োজন নেই</p>
-          </div>
-          <div className="grid md:grid-cols-3 gap-8 relative">
-            <div className="hidden md:block absolute top-12 left-1/4 right-1/4 h-0.5 bg-gradient-to-r from-primary/30 to-primary/30" />
-            {[
-              {
-                step: "01",
-                title: "একাউন্ট তৈরি করুন",
-                desc: "আপনার শপের নাম এবং মোবাইল নম্বর দিয়ে বিনামূল্যে রেজিস্ট্রেশন করুন।",
-                color: "bg-indigo-500",
-              },
-              {
-                step: "02",
-                title: "অর্ডার যোগ করুন",
-                desc: "Facebook বা WhatsApp থেকে অর্ডার পেলে সাথে সাথে যোগ করুন।",
-                color: "bg-teal-500",
-              },
-              {
-                step: "03",
-                title: "ট্র্যাক ও ম্যানেজ করুন",
-                desc: "ডেলিভারি স্ট্যাটাস আপডেট করুন, ইনভয়েস পাঠান, পেমেন্ট ট্র্যাক করুন।",
-                color: "bg-violet-500",
-              },
-            ].map((step) => (
-              <div key={step.step} className="text-center relative">
-                <div className={`${step.color} text-white font-display font-bold text-2xl w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-6 shadow-lg`}>
-                  {step.step}
-                </div>
-                <h3 className="font-display font-bold text-xl text-foreground mb-3">{step.title}</h3>
-                <p className="text-muted-foreground font-medium text-sm leading-relaxed">{step.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section className="py-24 bg-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* ── FEATURES ── */}
+      <section id="features" className="relative z-10 py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
           <div className="text-center mb-14">
-            <h2 className="font-display font-bold text-4xl text-foreground mb-4">সফল উদ্যোক্তারা বলছেন</h2>
+            <p className="text-sm font-bold text-indigo-500 uppercase tracking-widest mb-3">Features</p>
+            <h2 className="font-display font-bold text-3xl lg:text-4xl text-gray-900 tracking-tight">
+              Everything you need to run your<br />F-Commerce business
+            </h2>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
-              {
-                name: "Ayesha Rahman",
-                shop: "Ayesha Fashion House",
-                text: "এই টুলটি আমার ব্যবসাকে সম্পূর্ণ বদলে দিয়েছে। এখন অর্ডার ট্র্যাক করা অনেক সহজ।",
-                stars: 5,
-              },
-              {
-                name: "Karim Hossain",
-                shop: "BD Electronics Corner",
-                text: "ইনভয়েস জেনারেশন ফিচারটা দারুণ! কাস্টমাররা এখন প্রফেশনাল ইনভয়েস পায়।",
-                stars: 5,
-              },
-              {
-                name: "Nusrat Jahan",
-                shop: "Nusrat's Boutique",
-                text: "CSV এক্সপোর্ট দিয়ে প্রতি মাসের হিসাব রাখা অনেক সহজ হয়েছে।",
-                stars: 5,
-              },
-            ].map((t) => (
-              <div key={t.name} className="bg-gray-50 rounded-3xl p-7 border border-gray-100">
-                <div className="flex gap-1 mb-4">
-                  {Array.from({ length: t.stars }).map((_, i) => (
-                    <Star key={i} className="h-4 w-4 text-yellow-400 fill-yellow-400" />
-                  ))}
-                </div>
-                <p className="text-foreground font-medium leading-relaxed mb-5 text-sm">"{t.text}"</p>
-                <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">
-                    {t.name[0]}
+              { icon: ShoppingBag, title: "Order Management", desc: "Track every order — Pending, Processing, Delivered, Cancelled. Real-time status updates.", color: "indigo" },
+              { icon: FileText, title: "Invoice Generation", desc: "Professional invoices with bKash/Nagad details. Print or download as PDF instantly.", color: "teal" },
+              { icon: BarChart3, title: "Revenue Dashboard", desc: "Daily, weekly and monthly revenue in ৳ BDT. Full analytics for your shop.", color: "violet" },
+              { icon: Download, title: "CSV Export", desc: "Export all order data to Excel-compatible CSV. Full data ownership.", color: "orange" },
+              { icon: Shield, title: "Payment Tracking", desc: "bKash, Nagad, Cash on Delivery, Bank Transfer — every payment method supported.", color: "green" },
+              { icon: Users, title: "Multi-channel", desc: "Know exactly which channel — Facebook, WhatsApp, Instagram — drives your orders.", color: "pink" },
+            ].map((f) => {
+              const colorMap: Record<string, { bg: string; text: string; ring: string }> = {
+                indigo: { bg: "bg-indigo-50", text: "text-indigo-600", ring: "group-hover:ring-indigo-200" },
+                teal:   { bg: "bg-teal-50",   text: "text-teal-600",   ring: "group-hover:ring-teal-200" },
+                violet: { bg: "bg-violet-50", text: "text-violet-600", ring: "group-hover:ring-violet-200" },
+                orange: { bg: "bg-orange-50", text: "text-orange-500", ring: "group-hover:ring-orange-200" },
+                green:  { bg: "bg-green-50",  text: "text-green-600",  ring: "group-hover:ring-green-200" },
+                pink:   { bg: "bg-pink-50",   text: "text-pink-600",   ring: "group-hover:ring-pink-200" },
+              };
+              const c = colorMap[f.color];
+              return (
+                <div key={f.title} className={`group bg-white border border-gray-100 rounded-2xl p-6 shadow-sm hover:shadow-lg hover:-translate-y-1 transition-all duration-200 ring-1 ring-transparent ${c.ring}`}>
+                  <div className={`${c.bg} w-12 h-12 rounded-xl flex items-center justify-center mb-4`}>
+                    <f.icon className={`h-6 w-6 ${c.text}`} />
                   </div>
-                  <div>
-                    <div className="font-bold text-sm text-foreground">{t.name}</div>
-                    <div className="text-xs text-muted-foreground">{t.shop}</div>
-                  </div>
+                  <h3 className="font-display font-bold text-base text-gray-900 mb-2">{f.title}</h3>
+                  <p className="text-sm text-gray-500 font-medium leading-relaxed">{f.desc}</p>
                 </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── HOW IT WORKS ── */}
+      <section id="how-it-works" className="relative z-10 py-24 bg-gradient-to-b from-indigo-50/60 to-white">
+        <div className="max-w-5xl mx-auto px-6 lg:px-8">
+          <div className="text-center mb-14">
+            <p className="text-sm font-bold text-indigo-500 uppercase tracking-widest mb-3">Implementation</p>
+            <h2 className="font-display font-bold text-3xl lg:text-4xl text-gray-900 tracking-tight">Start in 3 simple steps</h2>
+          </div>
+          <div className="grid md:grid-cols-3 gap-8">
+            {[
+              { step: "01", title: "Create Account", desc: "Register with your shop name, mobile number or social login. Free forever.", color: "bg-indigo-600" },
+              { step: "02", title: "Add Your Orders", desc: "Enter orders from Facebook, WhatsApp or Instagram. Takes seconds.", color: "bg-teal-500" },
+              { step: "03", title: "Track & Manage", desc: "Update delivery status, send invoices and track payments in one place.", color: "bg-violet-500" },
+            ].map((s) => (
+              <div key={s.step} className="text-center">
+                <div className={`${s.color} text-white font-display font-bold text-xl w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg`}>{s.step}</div>
+                <h3 className="font-display font-bold text-lg text-gray-900 mb-2">{s.title}</h3>
+                <p className="text-sm text-gray-500 font-medium leading-relaxed">{s.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section id="pricing" className="py-24 bg-gradient-to-br from-indigo-600 to-indigo-700 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-0 left-0 w-96 h-96 bg-white rounded-full blur-3xl" />
-          <div className="absolute bottom-0 right-0 w-64 h-64 bg-teal-300 rounded-full blur-3xl" />
-        </div>
-        <div className="relative max-w-3xl mx-auto px-4 text-center">
-          <div className="inline-flex items-center gap-2 bg-white/15 border border-white/20 rounded-full px-4 py-1.5 mb-8">
-            <Zap className="h-3.5 w-3.5 text-yellow-300" />
-            <span className="text-sm font-bold text-white">সম্পূর্ণ বিনামূল্যে শুরু করুন</span>
+      {/* ── STATS ── */}
+      <section className="relative z-10 py-16 bg-white border-y border-gray-100">
+        <div className="max-w-4xl mx-auto px-6">
+          <div className="grid grid-cols-3 gap-8 text-center">
+            {[
+              { val: "10,000+", label: "Active Sellers", color: "text-indigo-600" },
+              { val: "৳5 Crore+", label: "Revenue Tracked", color: "text-teal-600" },
+              { val: "99.9%", label: "Uptime Guarantee", color: "text-violet-600" },
+            ].map((s) => (
+              <div key={s.label}>
+                <div className={`font-display font-extrabold text-3xl lg:text-4xl ${s.color}`}>{s.val}</div>
+                <div className="text-sm font-semibold text-gray-500 mt-2">{s.label}</div>
+              </div>
+            ))}
           </div>
-          <h2 className="font-display font-bold text-4xl md:text-5xl text-white tracking-tight mb-6">
-            আজই আপনার F-Commerce ব্যবসা অর্গানাইজ করুন
+        </div>
+      </section>
+
+      {/* ── CONTACT / CTA ── */}
+      <section id="contact" className="relative z-10 py-24 bg-white">
+        <div className="max-w-3xl mx-auto px-6 text-center">
+          <p className="text-sm font-bold text-indigo-500 uppercase tracking-widest mb-4">Contact</p>
+          <h2 className="font-display font-bold text-3xl lg:text-4xl text-gray-900 tracking-tight mb-5">
+            Ready to grow your business?
           </h2>
-          <p className="text-indigo-200 text-lg font-medium mb-10">
-            কোনো ক্রেডিট কার্ড প্রয়োজন নেই। বিনামূল্যে একাউন্ট তৈরি করুন এবং এখনই শুরু করুন।
+          <p className="text-gray-500 font-medium mb-10 max-w-xl mx-auto leading-relaxed">
+            Join thousands of Bangladesh F-Commerce sellers who manage their business smarter with F-Commerce Tracker Pro.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link href="/register">
-              <button className="flex items-center gap-2 px-8 py-4 text-lg font-bold text-primary bg-white rounded-2xl hover:bg-indigo-50 shadow-xl transition-all hover:-translate-y-1">
-                এখনই শুরু করুন — বিনামূল্যে
-                <ArrowRight className="h-5 w-5" />
+              <button className="flex items-center gap-2 px-8 py-3.5 text-base font-bold text-white bg-indigo-600 rounded-xl shadow-xl shadow-indigo-200 hover:bg-indigo-700 hover:-translate-y-0.5 transition-all">
+                Get Started — It's Free
+                <ArrowRight className="h-4 w-4" />
               </button>
             </Link>
             <Link href="/login">
-              <button className="flex items-center gap-2 px-8 py-4 text-lg font-bold text-white border-2 border-white/40 rounded-2xl hover:bg-white/10 transition-all">
-                লগইন করুন
+              <button className="flex items-center gap-2 px-8 py-3.5 text-base font-bold text-indigo-700 border-2 border-indigo-200 rounded-xl hover:border-indigo-400 hover:bg-indigo-50 transition-all">
+                Sign In
               </button>
             </Link>
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-950 text-gray-400 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-2.5">
-              <div className="bg-primary p-1.5 rounded-lg">
-                <Package2 className="h-5 w-5 text-white" />
-              </div>
-              <span className="font-display font-bold text-white text-lg">
-                F-Commerce Tracker <span className="text-primary text-sm">PRO</span>
-              </span>
+      {/* ── FOOTER ── */}
+      <footer className="relative z-10 bg-gray-50 border-t border-gray-100 py-8">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div className="flex items-center gap-2">
+            <div className="bg-gradient-to-br from-indigo-500 to-teal-500 p-1 rounded-md">
+              <Package2 className="h-4 w-4 text-white" />
             </div>
-            <div className="flex items-center gap-6 text-sm font-medium">
-              <a href="#features" className="hover:text-white transition-colors">Features</a>
-              <a href="#how-it-works" className="hover:text-white transition-colors">How It Works</a>
-              <Link href="/login" className="hover:text-white transition-colors">Login</Link>
-              <Link href="/register" className="hover:text-white transition-colors">Register</Link>
-            </div>
-            <p className="text-sm">© 2025 BD F-Commerce Tracker Pro. Made with ❤️ for Bangladesh</p>
+            <span className="text-sm font-bold text-gray-700">F-Commerce Tracker Pro</span>
+          </div>
+          <p className="text-xs text-gray-400 font-medium">© {new Date().getFullYear()} F-Commerce Tracker Pro. All rights reserved.</p>
+          <div className="flex gap-5">
+            <Link href="/login" className="text-xs font-semibold text-gray-500 hover:text-indigo-600 transition-colors">Sign In</Link>
+            <Link href="/register" className="text-xs font-semibold text-gray-500 hover:text-indigo-600 transition-colors">Register</Link>
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+/* ── DASHBOARD ILLUSTRATION ── */
+function DashboardIllustration() {
+  return (
+    <div className="relative w-full max-w-lg">
+      {/* Floating glow */}
+      <div className="absolute inset-0 bg-gradient-to-br from-indigo-200/40 via-teal-100/30 to-transparent rounded-3xl blur-3xl scale-110" />
+
+      {/* Laptop body */}
+      <div className="relative">
+        {/* Screen */}
+        <div className="bg-gradient-to-br from-indigo-700 to-indigo-900 rounded-t-2xl p-3 shadow-2xl shadow-indigo-300/40">
+          {/* Browser bar */}
+          <div className="bg-white/10 rounded-lg px-3 py-1.5 flex items-center gap-2 mb-3">
+            <div className="flex gap-1.5">
+              <div className="w-2.5 h-2.5 rounded-full bg-red-400/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-yellow-400/80" />
+              <div className="w-2.5 h-2.5 rounded-full bg-green-400/80" />
+            </div>
+            <div className="flex-1 bg-white/10 rounded-md text-[9px] text-white/50 px-2 py-0.5 text-center font-medium">
+              fcommerce-tracker.app/dashboard
+            </div>
+          </div>
+
+          {/* Dashboard content on screen */}
+          <div className="bg-slate-50 rounded-xl p-3 min-h-[260px]">
+            {/* Stat cards row */}
+            <div className="grid grid-cols-4 gap-2 mb-3">
+              {[
+                { label: "Orders", val: "248", color: "bg-indigo-500" },
+                { label: "Revenue", val: "৳1.2L", color: "bg-teal-500" },
+                { label: "Pending", val: "32", color: "bg-orange-400" },
+                { label: "Paid", val: "201", color: "bg-green-500" },
+              ].map((c) => (
+                <div key={c.label} className="bg-white rounded-lg p-2 shadow-sm text-center">
+                  <div className={`${c.color} w-6 h-6 rounded-md mx-auto mb-1 flex items-center justify-center`}>
+                    <div className="w-3 h-3 rounded-sm bg-white/80" />
+                  </div>
+                  <div className="font-bold text-xs text-gray-800">{c.val}</div>
+                  <div className="text-[8px] text-gray-400 font-medium">{c.label}</div>
+                </div>
+              ))}
+            </div>
+
+            {/* Orders table */}
+            <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+              <div className="bg-indigo-600 px-3 py-1.5">
+                <span className="text-[9px] font-bold text-white">Recent Orders</span>
+              </div>
+              {[
+                { name: "Fatema A.", channel: "FB", amount: "৳2,400", status: "Delivered", dot: "bg-green-400" },
+                { name: "Rahul I.", channel: "WA", amount: "৳1,800", status: "Pending", dot: "bg-orange-400" },
+                { name: "Nadia H.", channel: "IG", amount: "৳3,200", status: "Processing", dot: "bg-blue-400" },
+                { name: "Karim M.", channel: "FB", amount: "৳950", status: "Delivered", dot: "bg-green-400" },
+              ].map((row, i) => (
+                <div key={i} className="flex items-center justify-between px-3 py-1.5 border-b border-gray-50 last:border-0 hover:bg-gray-50/50">
+                  <div className="flex items-center gap-1.5">
+                    <div className="w-5 h-5 rounded-full bg-indigo-100 flex items-center justify-center text-[8px] font-bold text-indigo-600">{row.name[0]}</div>
+                    <div>
+                      <div className="text-[9px] font-semibold text-gray-700">{row.name}</div>
+                      <div className="text-[7px] text-gray-400">{row.channel}</div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[9px] font-bold text-gray-700">{row.amount}</span>
+                    <span className="flex items-center gap-0.5">
+                      <span className={`w-1.5 h-1.5 rounded-full ${row.dot}`} />
+                      <span className="text-[7px] text-gray-500">{row.status}</span>
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Keyboard base */}
+        <div className="bg-gradient-to-b from-gray-200 to-gray-300 rounded-b-2xl pt-2 pb-3 px-6 shadow-xl shadow-gray-300/60">
+          {/* Keyboard rows */}
+          {[10, 10, 9, 8].map((cols, row) => (
+            <div key={row} className="flex justify-center gap-1 mb-1">
+              {Array.from({ length: cols }).map((_, i) => (
+                <div key={i} className={`h-2.5 rounded-sm bg-white/70 shadow-sm ${i === 0 && row === 3 ? "w-12" : i === cols - 1 && row === 3 ? "w-12" : "w-5"}`} />
+              ))}
+            </div>
+          ))}
+          {/* Spacebar row */}
+          <div className="flex justify-center gap-1 mt-1">
+            <div className="w-3 h-2 rounded-sm bg-white/60" />
+            <div className="w-32 h-2 rounded-sm bg-white/70 shadow-sm" />
+            <div className="w-3 h-2 rounded-sm bg-white/60" />
+          </div>
+        </div>
+
+        {/* Laptop shadow */}
+        <div className="h-2 bg-gradient-to-r from-transparent via-gray-400/30 to-transparent rounded-full mx-6 mt-1" />
+      </div>
+
+      {/* Floating cards */}
+      <div className="absolute -top-6 -right-4 bg-white rounded-xl shadow-xl border border-gray-100 p-3 w-32 rotate-3 hover:rotate-0 transition-transform">
+        <div className="flex items-center gap-2 mb-1.5">
+          <div className="w-5 h-5 rounded-md bg-green-100 flex items-center justify-center">
+            <CheckCircle className="h-3 w-3 text-green-600" />
+          </div>
+          <span className="text-[10px] font-bold text-gray-700">Invoice Sent</span>
+        </div>
+        <div className="text-[8px] text-gray-400 font-medium">INV-00248 · ৳2,400</div>
+        <div className="mt-1.5 bg-green-100 rounded-md px-2 py-0.5 text-[8px] text-green-700 font-bold text-center">Paid ✓</div>
+      </div>
+
+      <div className="absolute -bottom-4 -left-6 bg-white rounded-xl shadow-xl border border-gray-100 p-3 w-36 -rotate-2 hover:rotate-0 transition-transform">
+        <div className="flex items-center gap-2 mb-1.5">
+          <div className="w-5 h-5 rounded-md bg-indigo-100 flex items-center justify-center">
+            <TrendingUp className="h-3 w-3 text-indigo-600" />
+          </div>
+          <span className="text-[10px] font-bold text-gray-700">Revenue</span>
+        </div>
+        <div className="text-sm font-extrabold text-indigo-600">৳1,24,500</div>
+        <div className="text-[8px] text-green-600 font-bold mt-0.5">↑ 18% this month</div>
+      </div>
+
+      <div className="absolute top-1/3 -right-10 bg-white rounded-xl shadow-xl border border-gray-100 p-3 w-28 rotate-6 hover:rotate-0 transition-transform">
+        <div className="text-[9px] font-bold text-gray-600 mb-2">Source Split</div>
+        <div className="space-y-1">
+          {[{ label: "Facebook", w: "w-3/4", color: "bg-blue-500" }, { label: "WhatsApp", w: "w-1/2", color: "bg-green-500" }, { label: "Instagram", w: "w-1/3", color: "bg-pink-500" }].map((b) => (
+            <div key={b.label} className="flex items-center gap-1.5">
+              <div className={`h-1.5 ${b.w} ${b.color} rounded-full`} />
+              <span className="text-[7px] text-gray-400">{b.label}</span>
+            </div>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
