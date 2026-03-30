@@ -28,12 +28,7 @@ export default function Invoice() {
       ]);
 
       const el = invoiceRef.current;
-      const scale = 2;
-      const dataUrl = await domToImage.default.toPng(el, {
-        width: el.scrollWidth * scale,
-        height: el.scrollHeight * scale,
-        style: { transform: `scale(${scale})`, transformOrigin: "top left" },
-      });
+      const dataUrl = await domToImage.default.toPng(el, { scale: 2 });
 
       const pdf = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
       const pageWidth = pdf.internal.pageSize.getWidth();
@@ -41,13 +36,15 @@ export default function Invoice() {
       const imgProps = pdf.getImageProperties(dataUrl);
       const imgHeight = (imgProps.height * pageWidth) / imgProps.width;
 
-      let y = 0;
-      let remaining = imgHeight;
-      while (remaining > 0) {
-        pdf.addImage(dataUrl, "PNG", 0, y, pageWidth, imgHeight);
-        remaining -= pageHeight;
-        y -= pageHeight;
-        if (remaining > 0) pdf.addPage();
+      let heightLeft = imgHeight;
+      let position = 0;
+      pdf.addImage(dataUrl, "PNG", 0, position, pageWidth, imgHeight);
+      heightLeft -= pageHeight;
+      while (heightLeft > 0) {
+        position -= pageHeight;
+        pdf.addPage();
+        pdf.addImage(dataUrl, "PNG", 0, position, pageWidth, imgHeight);
+        heightLeft -= pageHeight;
       }
 
       pdf.save(`Invoice-${order.invoiceNo}.pdf`);
