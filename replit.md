@@ -23,11 +23,15 @@ A modern, production-ready order management dashboard for Bangladesh Facebook/Wh
 
 ## Features
 
-- **Authentication**: Register / Login / Logout with session cookies
+- **Landing page**: Bengali-language marketing page showcasing features, how-it-works, testimonials, CTA
+- **Authentication**: Username/password login + Phone OTP login + Google OAuth + Facebook OAuth
+- **Phone OTP**: Session-based OTP (dev mode returns code in response; prod uses Twilio env vars)
+- **Social OAuth**: Raw OAuth2 flow for Google & Facebook (no Passport.js dependency)
 - **Dashboard**: Stats cards (total orders, revenue, paid/pending), recent orders table
 - **Orders page**: Filterable & searchable orders table with actions
 - **Create Order**: Modal dialog with all order fields
 - **Invoice view**: Full order details with print/download support
+- **PDF Invoice**: Programmatic vector PDF via `@react-pdf/renderer`
 - **Mark as Paid**: One-click payment status update
 - **Delete Order**: Remove orders with confirmation
 - **CSV Export**: Download all orders as a CSV file
@@ -62,10 +66,16 @@ artifacts-monorepo/
 All routes prefixed with `/api`:
 
 - `GET /healthz` — Health check
-- `POST /auth/register` — Register
-- `POST /auth/login` — Login
+- `POST /auth/register` — Register (username/password)
+- `POST /auth/login` — Login (username/password)
 - `POST /auth/logout` — Logout
 - `GET /auth/me` — Current user
+- `POST /auth/otp/send` — Send OTP to phone (dev: returns code in response)
+- `POST /auth/otp/verify` — Verify OTP and create/login user
+- `GET /auth/oauth/google` — Initiate Google OAuth (needs GOOGLE_CLIENT_ID/SECRET)
+- `GET /auth/oauth/google/callback` — Google OAuth callback
+- `GET /auth/oauth/facebook` — Initiate Facebook OAuth (needs FACEBOOK_APP_ID/SECRET)
+- `GET /auth/oauth/facebook/callback` — Facebook OAuth callback
 - `GET /orders` — List orders (filterable: status, source, search)
 - `POST /orders` — Create order
 - `GET /orders/stats` — Dashboard stats

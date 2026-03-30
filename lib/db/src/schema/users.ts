@@ -4,9 +4,12 @@ import { z } from "zod/v4";
 
 export const usersTable = pgTable("users", {
   id: serial("id").primaryKey(),
-  username: text("username").notNull().unique(),
-  passwordHash: text("password_hash").notNull(),
+  username: text("username").unique(),
+  passwordHash: text("password_hash"),
   shopName: text("shop_name").notNull(),
+  phone: text("phone").unique(),
+  provider: text("provider").notNull().default("local"),
+  providerId: text("provider_id"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
