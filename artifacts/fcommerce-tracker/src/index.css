@@ -109,6 +109,91 @@
   --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.05);
 }
 
+/* ── DARK MODE ── */
+.dark {
+  --background: 222 47% 8%;
+  --foreground: 210 40% 94%;
+
+  --card: 222 40% 12%;
+  --card-foreground: 210 40% 94%;
+  --card-border: 222 40% 18%;
+
+  --popover: 222 40% 11%;
+  --popover-foreground: 210 40% 94%;
+  --popover-border: 222 40% 18%;
+
+  --primary: 243 75% 65%;
+  --primary-foreground: 210 40% 98%;
+
+  --secondary: 222 40% 18%;
+  --secondary-foreground: 210 40% 94%;
+
+  --muted: 222 40% 15%;
+  --muted-foreground: 215 20% 58%;
+
+  --accent: 173 80% 45%;
+  --accent-foreground: 210 40% 98%;
+
+  --destructive: 0 84% 62%;
+  --destructive-foreground: 210 40% 98%;
+
+  --success: 142 71% 50%;
+  --success-foreground: 144 100% 11%;
+
+  --sidebar: 222 47% 10%;
+  --sidebar-foreground: 210 40% 88%;
+  --sidebar-border: 222 40% 17%;
+  --sidebar-primary: 243 75% 65%;
+  --sidebar-primary-foreground: 210 40% 98%;
+  --sidebar-accent: 222 40% 15%;
+  --sidebar-accent-foreground: 210 40% 94%;
+  --sidebar-ring: 243 75% 65%;
+
+  --border: 222 40% 18%;
+  --input: 222 40% 18%;
+  --ring: 243 75% 65%;
+
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.3), 0 2px 4px -2px rgb(0 0 0 / 0.2);
+  --shadow-md: 0 10px 15px -3px rgb(0 0 0 / 0.4), 0 4px 6px -4px rgb(0 0 0 / 0.3);
+  --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.5), 0 8px 10px -6px rgb(0 0 0 / 0.3);
+}
+
+/* ── ACCENT OVERRIDES ── */
+[data-accent="violet"] {
+  --primary: 263 70% 55%; --primary-foreground: 210 40% 98%;
+  --sidebar-primary: 263 70% 58%; --sidebar-ring: 263 70% 55%; --ring: 263 70% 55%;
+}
+[data-accent="violet"].dark {
+  --primary: 263 70% 65%; --sidebar-primary: 263 70% 65%; --ring: 263 70% 65%; --sidebar-ring: 263 70% 65%;
+}
+[data-accent="teal"] {
+  --primary: 173 80% 35%; --primary-foreground: 210 40% 98%;
+  --sidebar-primary: 173 80% 35%; --sidebar-ring: 173 80% 35%; --ring: 173 80% 35%;
+}
+[data-accent="teal"].dark {
+  --primary: 173 80% 45%; --sidebar-primary: 173 80% 45%; --ring: 173 80% 45%; --sidebar-ring: 173 80% 45%;
+}
+[data-accent="rose"] {
+  --primary: 350 89% 55%; --primary-foreground: 210 40% 98%;
+  --sidebar-primary: 350 89% 55%; --sidebar-ring: 350 89% 55%; --ring: 350 89% 55%;
+}
+[data-accent="rose"].dark {
+  --primary: 350 89% 65%; --sidebar-primary: 350 89% 65%; --ring: 350 89% 65%; --sidebar-ring: 350 89% 65%;
+}
+[data-accent="amber"] {
+  --primary: 38 92% 46%; --primary-foreground: 222 47% 11%;
+  --sidebar-primary: 38 92% 46%; --sidebar-ring: 38 92% 46%; --ring: 38 92% 46%;
+}
+[data-accent="amber"].dark {
+  --primary: 38 92% 52%; --sidebar-primary: 38 92% 52%; --ring: 38 92% 52%; --sidebar-ring: 38 92% 52%;
+}
+
+/* Smooth theme transitions */
+*, *::before, *::after {
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.15s ease;
+}
+
 @layer base {
   * {
     @apply border-border;

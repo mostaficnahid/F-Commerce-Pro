@@ -7,6 +7,7 @@ import {
   Star, TrendingUp, Shield, Zap, Users, Menu, X, Sparkles,
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export default function Landing() {
   const { user, isLoading } = useAuth();
@@ -51,6 +52,7 @@ export default function Landing() {
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
+          <ThemeToggle variant="icon" />
           <Link href="/login">
             <button className="px-4 py-2 text-sm font-bold text-gray-300 hover:text-white transition-colors">Sign In</button>
           </Link>

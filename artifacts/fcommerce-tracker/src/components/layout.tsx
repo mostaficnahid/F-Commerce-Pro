@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { LayoutDashboard, ShoppingBag, LogOut, Package2, Menu, X } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 export function Layout({ children }: { children: ReactNode }) {
   const { user, logout } = useAuth();
@@ -85,10 +86,16 @@ export function Layout({ children }: { children: ReactNode }) {
               })}
             </nav>
 
+            {/* Theme Picker */}
+            <div className="px-4 pb-3">
+              <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mb-2 px-1">Theme</p>
+              <ThemeToggle variant="panel" />
+            </div>
+
             <div className="p-4 mt-auto mb-2 border-t border-sidebar-border">
               <button
                 onClick={() => logout()}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 text-sidebar-foreground border border-sidebar-border bg-white hover:text-destructive hover:border-destructive/30 hover:bg-destructive/5 rounded-xl transition-all font-medium shadow-sm"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 text-sidebar-foreground border border-sidebar-border bg-card hover:text-destructive hover:border-destructive/30 hover:bg-destructive/5 rounded-xl transition-all font-medium shadow-sm"
               >
                 <LogOut className="h-4 w-4" />
                 Sign Out
