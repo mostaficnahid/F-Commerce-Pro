@@ -42,7 +42,26 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     localStorage.setItem(STORAGE_ACCENT, accent);
   }, [accent]);
 
-  const toggleMode = () => setMode((m) => (m === "light" ? "dark" : "light"));
+  const toggleMode = () => {
+    const next = mode === "light" ? "dark" : "light";
+
+    const applyClass = () => {
+      const root = document.documentElement;
+      if (next === "dark") root.classList.add("dark");
+      else root.classList.remove("dark");
+    };
+
+    if ((document as any).startViewTransition) {
+      (document as any).startViewTransition(() => {
+        applyClass();
+      });
+    } else {
+      applyClass();
+    }
+
+    setMode(next);
+    localStorage.setItem(STORAGE_MODE, next);
+  };
   const setAccent = (a: ThemeAccent) => setAccentState(a);
 
   return (

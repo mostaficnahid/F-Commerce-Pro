@@ -189,9 +189,42 @@
   --primary: 38 92% 52%; --sidebar-primary: 38 92% 52%; --ring: 38 92% 52%; --sidebar-ring: 38 92% 52%;
 }
 
-/* Smooth theme transitions */
+/* ─── Smooth theme transitions ──────────────────────────────── */
+/*  Applied only to color-bearing properties so layout/size/    */
+/*  position animations are unaffected.                          */
 *, *::before, *::after {
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.15s ease;
+  transition:
+    background-color 0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    border-color     0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    color            0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    fill             0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    stroke           0.35s cubic-bezier(0.4, 0, 0.2, 1),
+    box-shadow       0.4s cubic-bezier(0.4, 0, 0.2, 1),
+    outline-color    0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ─── View Transition API — full-page crossfade ─────────────── */
+/*  Supported in Chrome 111+ / Edge 111+.  Falls back gracefully  */
+/*  to instant switch on older browsers.                          */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 500ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  animation-name: theme-fade-out;
+}
+::view-transition-new(root) {
+  animation-name: theme-fade-in;
+}
+@keyframes theme-fade-out {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes theme-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 @layer base {
