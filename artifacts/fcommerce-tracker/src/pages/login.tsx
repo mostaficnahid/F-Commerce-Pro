@@ -135,7 +135,7 @@ export default function Login() {
           </button>
         </Link>
 
-        <div className="bg-white/90 backdrop-blur-xl border border-border/50 rounded-3xl p-8 shadow-2xl shadow-black/5">
+        <div className="bg-card/95 backdrop-blur-xl border border-border/50 rounded-3xl p-8 shadow-2xl shadow-black/10">
           <div className="flex flex-col items-center mb-7">
             <div className="bg-primary p-3.5 rounded-2xl mb-4 text-white shadow-lg shadow-primary/30">
               <Package2 className="h-7 w-7" />
@@ -145,16 +145,16 @@ export default function Login() {
           </div>
 
           {/* Tabs */}
-          <div className="flex bg-gray-100 rounded-xl p-1 mb-6">
+          <div className="flex bg-muted rounded-xl p-1 mb-6">
             <button
               onClick={() => setTab("password")}
-              className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${tab === "password" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all ${tab === "password" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
             >
               Username
             </button>
             <button
               onClick={() => { setTab("phone"); setOtpStep("phone"); setDevOtp(null); }}
-              className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${tab === "phone" ? "bg-white text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+              className={`flex-1 py-2 text-sm font-bold rounded-lg transition-all flex items-center justify-center gap-1.5 ${tab === "phone" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
             >
               <Phone className="h-3.5 w-3.5" /> Phone OTP
             </button>
@@ -204,7 +204,7 @@ export default function Login() {
               <div className="space-y-1.5">
                 <label className="text-sm font-bold text-foreground ml-1">Mobile Number</label>
                 <div className="flex gap-2">
-                  <div className="bg-gray-100 border-2 border-border/80 rounded-xl px-3 flex items-center text-sm font-bold text-foreground shrink-0">
+                  <div className="bg-muted border-2 border-border/80 rounded-xl px-3 flex items-center text-sm font-bold text-foreground shrink-0">
                     🇧🇩 +880
                   </div>
                   <input
@@ -271,14 +271,14 @@ export default function Login() {
           <div className="grid grid-cols-2 gap-3">
             <button
               onClick={handleGoogleLogin}
-              className="flex items-center justify-center gap-2 py-3 px-4 border-2 border-border/80 rounded-xl font-bold text-sm text-foreground hover:border-primary/30 hover:bg-gray-50 transition-all"
+              className="flex items-center justify-center gap-2 py-3 px-4 border-2 border-border/80 rounded-xl font-bold text-sm text-foreground hover:border-primary/30 hover:bg-muted transition-all"
             >
               <GoogleIcon />
               Google
             </button>
             <button
               onClick={handleFacebookLogin}
-              className="flex items-center justify-center gap-2 py-3 px-4 border-2 border-border/80 rounded-xl font-bold text-sm text-foreground hover:border-primary/30 hover:bg-gray-50 transition-all"
+              className="flex items-center justify-center gap-2 py-3 px-4 border-2 border-border/80 rounded-xl font-bold text-sm text-foreground hover:border-primary/30 hover:bg-muted transition-all"
             >
               <FacebookIcon />
               Facebook

@@ -4,6 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/use-auth";
 import { ThemeProvider } from "@/context/theme-context";
+import { FloatingModeToggle } from "@/components/theme-toggle";
 
 // Pages
 import NotFound from "@/pages/not-found";
@@ -55,6 +56,7 @@ function App() {
             <Router />
           </WouterRouter>
           <Toaster />
+          <FloatingModeToggle />
         </TooltipProvider>
       </QueryClientProvider>
     </ThemeProvider>
