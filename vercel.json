@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "express",
   "buildCommand": "pnpm --filter @workspace/api-server run build && pnpm --filter @workspace/fcommerce-tracker run build",
-  "outputDirectory": "artifacts/fcommerce-tracker/dist/public",
   "rewrites": [
     {
       "source": "/((?!api/).*)",

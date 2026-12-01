@@ -42,7 +42,10 @@ export default defineConfig({
   },
   root: path.resolve(import.meta.dirname),
   build: {
-    outDir: path.resolve(import.meta.dirname, "dist/public"),
+    outDir:
+      process.env.VERCEL === "1"
+        ? path.resolve(import.meta.dirname, "..", "..", "public")
+        : path.resolve(import.meta.dirname, "dist/public"),
     emptyOutDir: true,
   },
   server: {
