@@ -9,7 +9,7 @@ function getFrontendBase(): string {
   if (frontendUrl) return frontendUrl.replace(/\/$/, "");
   const devDomain = process.env["REPLIT_DEV_DOMAIN"];
   if (devDomain) return `https://${devDomain}/fcommerce-tracker`;
-  return "/fcommerce-tracker";
+  return "/";
 }
 
 function getApiBase(req: Request): string {
