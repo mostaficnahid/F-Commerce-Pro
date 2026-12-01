@@ -1,4 +1,5 @@
-import { Document, Page, Text, View, StyleSheet, pdf } from "@react-pdf/renderer";
+import { Document, Image, Page, Text, View, StyleSheet, pdf } from "@react-pdf/renderer";
+import { Buffer } from "buffer";
 
 const INDIGO      = "#4338ca";
 const GRAY_900    = "#111827";
@@ -49,6 +50,7 @@ const s = StyleSheet.create({
     marginRight: 10,
   },
   iconText: { fontSize: 18 },
+  shopLogo: { width: 38, height: 38, objectFit: "contain", marginRight: 10 },
   shopName: { fontSize: 20, fontFamily: "Helvetica-Bold", color: GRAY_900, marginBottom: 2 },
   shopSub: { fontSize: 7, color: GRAY_500, letterSpacing: 1.2 },
   invoiceBox: {
@@ -211,7 +213,15 @@ function fmt(amount: number) {
   return new Intl.NumberFormat("en-BD", { style: "currency", currency: "BDT" }).format(amount);
 }
 
-function InvoiceDocument({ order, shopName }: { order: Order; shopName: string }) {
+function InvoiceDocument({
+  order,
+  shopName,
+  logoDataUrl,
+}: {
+  order: Order;
+  shopName: string;
+  logoDataUrl?: string | null;
+}) {
   const isPaid = order.paymentStatus === "Paid";
 
   return (
@@ -221,9 +231,13 @@ function InvoiceDocument({ order, shopName }: { order: Order; shopName: string }
         {/* Header */}
         <View style={s.header}>
           <View style={s.shopLeft}>
-            <View style={s.iconBox}>
-              <Text style={s.iconText}>🛍</Text>
-            </View>
+            {logoDataUrl ? (
+              <Image src={logoDataUrl} style={s.shopLogo} />
+            ) : (
+              <View style={s.iconBox}>
+                <Text style={s.iconText}>🛍</Text>
+              </View>
+            )}
             <View>
               <Text style={s.shopName}>{shopName}</Text>
               <Text style={s.shopSub}>INVOICE RECEIPT</Text>
@@ -325,12 +339,21 @@ function InvoiceDocument({ order, shopName }: { order: Order; shopName: string }
   );
 }
 
-export async function downloadInvoicePdf(order: Order, shopName: string) {
-  const blob = await pdf(<InvoiceDocument order={order} shopName={shopName} />).toBlob();
+export async function downloadInvoicePdf(
+  order: Order,
+  shopName: string,
+  logoDataUrl?: string | null,
+) {
+  globalThis.Buffer ??= Buffer;
+  const blob = await pdf(
+    <InvoiceDocument order={order} shopName={shopName} logoDataUrl={logoDataUrl} />,
+  ).toBlob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
   a.download = `Invoice-${order.invoiceNo}.pdf`;
+  document.body.appendChild(a);
   a.click();
-  URL.revokeObjectURL(url);
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

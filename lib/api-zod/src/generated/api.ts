@@ -59,6 +59,33 @@ export const GetMeResponse = zod.object({
 });
 
 /**
+ * @summary Get the current user's shop logo
+ */
+export const GetShopLogoResponse = zod.object({
+  logoDataUrl: zod.string().nullable(),
+});
+
+/**
+ * @summary Set the current user's shop logo
+ */
+export const UploadShopLogoBody = zod.object({
+  logoDataUrl: zod
+    .string()
+    .describe("PNG or JPEG data URL, maximum 512 KB decoded size"),
+});
+
+export const UploadShopLogoResponse = zod.object({
+  logoDataUrl: zod.string().nullable(),
+});
+
+/**
+ * @summary Remove the current user's shop logo
+ */
+export const DeleteShopLogoResponse = zod.object({
+  logoDataUrl: zod.string().nullable(),
+});
+
+/**
  * @summary List all orders for current user
  */
 export const ListOrdersQueryParams = zod.object({

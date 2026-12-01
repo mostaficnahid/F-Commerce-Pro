@@ -23,5 +23,7 @@ export * from "./orderPaymentStatus";
 export * from "./orderSourceChannel";
 export * from "./ordersResponse";
 export * from "./registerRequest";
+export * from "./shopLogoResponse";
+export * from "./shopLogoUploadRequest";
 export * from "./statsResponse";
 export * from "./user";

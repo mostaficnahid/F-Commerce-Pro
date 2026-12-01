@@ -27,6 +27,8 @@ import type {
   Order,
   OrdersResponse,
   RegisterRequest,
+  ShopLogoResponse,
+  ShopLogoUploadRequest,
   StatsResponse,
   User,
 } from "./api.schemas";
@@ -431,6 +433,248 @@ export function useGetMe<
 
   return { ...query, queryKey: queryOptions.queryKey };
 }
+
+/**
+ * @summary Get the current user's shop logo
+ */
+export const getGetShopLogoUrl = () => {
+  return `/api/auth/logo`;
+};
+
+export const getShopLogo = async (
+  options?: RequestInit,
+): Promise<ShopLogoResponse> => {
+  return customFetch<ShopLogoResponse>(getGetShopLogoUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetShopLogoQueryKey = () => {
+  return [`/api/auth/logo`] as const;
+};
+
+export const getGetShopLogoQueryOptions = <
+  TData = Awaited<ReturnType<typeof getShopLogo>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getShopLogo>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetShopLogoQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getShopLogo>>> = ({
+    signal,
+  }) => getShopLogo({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getShopLogo>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetShopLogoQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getShopLogo>>
+>;
+export type GetShopLogoQueryError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Get the current user's shop logo
+ */
+
+export function useGetShopLogo<
+  TData = Awaited<ReturnType<typeof getShopLogo>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getShopLogo>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetShopLogoQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Set the current user's shop logo
+ */
+export const getUploadShopLogoUrl = () => {
+  return `/api/auth/logo`;
+};
+
+export const uploadShopLogo = async (
+  shopLogoUploadRequest: ShopLogoUploadRequest,
+  options?: RequestInit,
+): Promise<ShopLogoResponse> => {
+  return customFetch<ShopLogoResponse>(getUploadShopLogoUrl(), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(shopLogoUploadRequest),
+  });
+};
+
+export const getUploadShopLogoMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof uploadShopLogo>>,
+    TError,
+    { data: BodyType<ShopLogoUploadRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof uploadShopLogo>>,
+  TError,
+  { data: BodyType<ShopLogoUploadRequest> },
+  TContext
+> => {
+  const mutationKey = ["uploadShopLogo"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof uploadShopLogo>>,
+    { data: BodyType<ShopLogoUploadRequest> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return uploadShopLogo(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UploadShopLogoMutationResult = NonNullable<
+  Awaited<ReturnType<typeof uploadShopLogo>>
+>;
+export type UploadShopLogoMutationBody = BodyType<ShopLogoUploadRequest>;
+export type UploadShopLogoMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Set the current user's shop logo
+ */
+export const useUploadShopLogo = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof uploadShopLogo>>,
+    TError,
+    { data: BodyType<ShopLogoUploadRequest> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof uploadShopLogo>>,
+  TError,
+  { data: BodyType<ShopLogoUploadRequest> },
+  TContext
+> => {
+  return useMutation(getUploadShopLogoMutationOptions(options));
+};
+
+/**
+ * @summary Remove the current user's shop logo
+ */
+export const getDeleteShopLogoUrl = () => {
+  return `/api/auth/logo`;
+};
+
+export const deleteShopLogo = async (
+  options?: RequestInit,
+): Promise<ShopLogoResponse> => {
+  return customFetch<ShopLogoResponse>(getDeleteShopLogoUrl(), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteShopLogoMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteShopLogo>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteShopLogo>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = ["deleteShopLogo"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteShopLogo>>,
+    void
+  > = () => {
+    return deleteShopLogo(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteShopLogoMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteShopLogo>>
+>;
+
+export type DeleteShopLogoMutationError = ErrorType<ErrorResponse>;
+
+/**
+ * @summary Remove the current user's shop logo
+ */
+export const useDeleteShopLogo = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteShopLogo>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteShopLogo>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getDeleteShopLogoMutationOptions(options));
+};
 
 /**
  * @summary List all orders for current user

@@ -6,12 +6,22 @@ import { Layout } from "@/components/layout";
 import { Link } from "wouter";
 import { ArrowLeft, Printer, Download, Package2, Loader2 } from "lucide-react";
 import { downloadInvoicePdf } from "@/components/invoice-pdf";
+import {
+  getGetShopLogoQueryKey,
+  useGetShopLogo,
+} from "@workspace/api-client-react";
 
 export default function Invoice() {
   const [, params] = useRoute("/orders/:id");
   const orderId = parseInt(params?.id || "0");
   const { data: order, isLoading, isError } = useOrderDetails(orderId);
   const { user } = useAuth();
+  const shopLogoQuery = useGetShopLogo({
+    query: {
+      queryKey: getGetShopLogoQueryKey(),
+      enabled: Boolean(user),
+    },
+  });
   const [isDownloading, setIsDownloading] = useState(false);
 
   const handlePrint = () => {
@@ -22,7 +32,7 @@ export default function Invoice() {
     if (!order || !user) return;
     setIsDownloading(true);
     try {
-      await downloadInvoicePdf(order, user.shopName);
+      await downloadInvoicePdf(order, user.shopName, shopLogoQuery.data?.logoDataUrl);
     } finally {
       setIsDownloading(false);
     }
@@ -66,7 +76,7 @@ export default function Invoice() {
         <div className="flex items-center gap-3">
           <button 
             onClick={handleDownload}
-            disabled={isDownloading}
+            disabled={isDownloading || shopLogoQuery.isLoading}
             className="flex items-center justify-center gap-2 px-5 py-2.5 bg-white border border-border text-foreground hover:bg-muted rounded-xl font-bold shadow-sm transition-all active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
           >
             {isDownloading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
@@ -88,8 +98,16 @@ export default function Invoice() {
 
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center border-b border-gray-200 pb-8 mb-8 gap-6 mt-4 md:mt-0">
           <div className="flex items-center gap-4">
-            <div className="bg-primary/10 p-3 rounded-2xl text-primary print:border print:border-gray-200">
-              <Package2 className="h-8 w-8" />
+            <div className="h-16 w-16 shrink-0 bg-primary/10 rounded-2xl text-primary print:border print:border-gray-200 flex items-center justify-center overflow-hidden">
+              {shopLogoQuery.data?.logoDataUrl ? (
+                <img
+                  src={shopLogoQuery.data.logoDataUrl}
+                  alt={`${user?.shopName} logo`}
+                  className="h-full w-full object-contain p-1"
+                />
+              ) : (
+                <Package2 className="h-8 w-8" />
+              )}
             </div>
             <div>
               <h1 className="text-3xl md:text-4xl font-display font-black text-gray-900 tracking-tight">{user?.shopName}</h1>

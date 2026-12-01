@@ -10,6 +10,7 @@ export const usersTable = pgTable("users", {
   phone: text("phone").unique(),
   provider: text("provider").notNull().default("local"),
   providerId: text("provider_id"),
+  logoDataUrl: text("logo_data_url"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

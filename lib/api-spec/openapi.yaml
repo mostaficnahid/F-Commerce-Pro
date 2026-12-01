@@ -116,6 +116,71 @@ paths:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
 
+  /auth/logo:
+    get:
+      operationId: getShopLogo
+      tags: [auth]
+      summary: Get the current user's shop logo
+      responses:
+        "200":
+          description: Shop logo, if configured
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopLogoResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: uploadShopLogo
+      tags: [auth]
+      summary: Set the current user's shop logo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ShopLogoUploadRequest"
+      responses:
+        "200":
+          description: Shop logo updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopLogoResponse"
+        "400":
+          description: Invalid logo image
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteShopLogo
+      tags: [auth]
+      summary: Remove the current user's shop logo
+      responses:
+        "200":
+          description: Shop logo removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ShopLogoResponse"
+        "401":
+          description: Not authenticated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
   /orders:
     get:
       operationId: listOrders
@@ -349,6 +414,24 @@ components:
         - username
         - shopName
         - createdAt
+
+    ShopLogoResponse:
+      type: object
+      properties:
+        logoDataUrl:
+          type: string
+          nullable: true
+      required:
+        - logoDataUrl
+
+    ShopLogoUploadRequest:
+      type: object
+      properties:
+        logoDataUrl:
+          type: string
+          description: PNG or JPEG data URL, maximum 512 KB decoded size
+      required:
+        - logoDataUrl
 
     RegisterRequest:
       type: object

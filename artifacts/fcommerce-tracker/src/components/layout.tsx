@@ -1,7 +1,7 @@
 import { ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { LayoutDashboard, ShoppingBag, LogOut, Package2, Menu, X } from "lucide-react";
+import { LayoutDashboard, ShoppingBag, LogOut, Package2, Menu, Settings, X } from "lucide-react";
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -14,6 +14,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const navItems = [
     { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
     { name: "Orders", href: "/orders", icon: ShoppingBag },
+    { name: "Shop Settings", href: "/settings", icon: Settings },
   ];
 
   if (!user) return null;

@@ -14,6 +14,7 @@ import Register from "@/pages/register";
 import Dashboard from "@/pages/dashboard";
 import Orders from "@/pages/orders";
 import Invoice from "@/pages/invoice";
+import Settings from "@/pages/settings";
 
 const queryClient = new QueryClient();
 
@@ -41,6 +42,7 @@ function Router() {
       <Route path="/dashboard" component={() => <ProtectedRoute component={Dashboard} />} />
       <Route path="/orders" component={() => <ProtectedRoute component={Orders} />} />
       <Route path="/orders/:id" component={() => <ProtectedRoute component={Invoice} />} />
+      <Route path="/settings" component={() => <ProtectedRoute component={Settings} />} />
 
       <Route component={NotFound} />
     </Switch>

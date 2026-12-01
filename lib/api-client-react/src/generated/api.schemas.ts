@@ -24,6 +24,15 @@ export interface User {
   createdAt: string;
 }
 
+export interface ShopLogoResponse {
+  logoDataUrl: string | null;
+}
+
+export interface ShopLogoUploadRequest {
+  /** PNG or JPEG data URL, maximum 512 KB decoded size */
+  logoDataUrl: string;
+}
+
 export interface RegisterRequest {
   username: string;
   password: string;

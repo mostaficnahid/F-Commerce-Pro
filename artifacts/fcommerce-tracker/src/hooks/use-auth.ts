@@ -18,6 +18,7 @@ export function useAuth() {
 
   const userQuery = useGetMe({
     query: {
+      queryKey: getGetMeQueryKey(),
       retry: false,
       refetchOnWindowFocus: false,
     }
